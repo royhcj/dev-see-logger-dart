@@ -2,9 +2,10 @@ import 'dart:convert';
 
 import 'dev_see_logger_configuration.dart';
 import 'header_redactor.dart';
+import 'log_event.dart';
 import 'log_snapshots.dart';
 
-class ApiLogEvent {
+class ApiLogEvent extends LogEvent {
   const ApiLogEvent({
     required this.type,
     required this.appId,
@@ -74,6 +75,7 @@ class ApiLogEvent {
   final String? responseBody;
   final String? error;
 
+  @override
   Map<String, Object?> toJson() {
     final json = <String, Object?>{
       'type': type,

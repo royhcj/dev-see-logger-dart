@@ -9,3 +9,5 @@ export 'src/dev_see_request_token.dart';
 export 'src/header_redactor.dart';
 export 'src/log_snapshots.dart';
 export 'src/log_transport.dart';
+export 'src/log_event.dart';
+export 'src/text_log_event.dart';

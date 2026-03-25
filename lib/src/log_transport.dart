@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import 'api_log_event.dart';
 import 'dev_see_logger_configuration.dart';
+import 'log_event.dart';
 
 abstract interface class LogTransporting {
-  Future<void> send({required ApiLogEvent event});
+  Future<void> send({required LogEvent event});
 }
 
 class LogTransportRequest {
@@ -36,7 +36,7 @@ class LogTransport implements LogTransporting {
   final JsonEncoder _encoder;
 
   @override
-  Future<void> send({required ApiLogEvent event}) async {
+  Future<void> send({required LogEvent event}) async {
     final request = makeRequest(event: event);
     final response = await _client.post(
       request.uri,
@@ -49,7 +49,7 @@ class LogTransport implements LogTransporting {
     }());
   }
 
-  LogTransportRequest makeRequest({required ApiLogEvent event}) {
+  LogTransportRequest makeRequest({required LogEvent event}) {
     final payload = _encoder.convert(event.toJson());
     return LogTransportRequest(
       uri: configuration.resolvedLogsUri,

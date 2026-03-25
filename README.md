@@ -1,6 +1,6 @@
 # dev_see_logger
 
-Core logger package for sending API logs to a dev-see server.
+Core logger package for sending API logs and text logs to a dev-see server.
 
 ## Configure
 
@@ -61,6 +61,17 @@ await logger.logCompleted(
   request: request,
   response: const DevSeeResponseSnapshot(statusCode: 200),
 );
+```
+
+## Text Log
+
+```dart
+await logger.logText(
+  text: 'Background sync completed',
+  tags: const ['sync', 'background'],
+);
+
+await logger.logText(text: 'Simple message without tags');
 ```
 
 ## Request Body Fallback

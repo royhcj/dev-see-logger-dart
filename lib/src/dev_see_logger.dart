@@ -11,6 +11,7 @@ import 'dev_see_request_token.dart';
 import 'header_redactor.dart';
 import 'log_snapshots.dart';
 import 'log_transport.dart';
+import 'text_log_event.dart';
 
 class DevSeeLogger implements DevSeeLogging {
   DevSeeLogger({
@@ -87,6 +88,24 @@ class DevSeeLogger implements DevSeeLogging {
   }
 
   @override
+  Future<void> logText({
+    required String text,
+    List<String>? tags,
+  }) async {
+    final event = TextLogEvent(
+      type: 'text-log',
+      text: text,
+      tags: tags ?? const <String>[],
+    );
+
+    try {
+      await _transport.send(event: event);
+    } catch (transportError) {
+      _debugPrint('DevSeeLogger send failed: $transportError');
+    }
+  }
+
+  @override
   DevSeeRequestToken beginRequest(Object request, {DateTime? at}) {
     final startedAt = at ?? DateTime.now();
     final requestSnapshot = DevSeeRequestSnapshot.fromObject(request);
@@ -153,6 +172,19 @@ class DevSeeLogger implements DevSeeLogging {
         requestBody: requestBody,
         error: error,
         endedAt: endedAt,
+      ),
+    );
+  }
+
+  @override
+  void logTextDetached({
+    required String text,
+    List<String>? tags,
+  }) {
+    unawaited(
+      logText(
+        text: text,
+        tags: tags,
       ),
     );
   }

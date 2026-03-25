@@ -430,6 +430,43 @@ void main() {
     expect(transportSpy.latestEvent?.duration, 123);
   });
 
+  test('logText sends text-log with tags', () async {
+    final transportSpy = TransportSpy();
+    final logger = DevSeeLogger(
+      configuration: _sampleConfiguration(),
+      transport: transportSpy,
+      endpointStore: InMemoryEndpointStore(),
+    );
+
+    await logger.logText(
+      text: 'Sync completed',
+      tags: const ['sync', 'background'],
+    );
+
+    final event = transportSpy.latestTextEvent;
+    expect(event, isNotNull);
+    expect(event?.type, 'text-log');
+    expect(event?.text, 'Sync completed');
+    expect(event?.tags, const ['sync', 'background']);
+  });
+
+  test('logText sends text-log without tags when omitted', () async {
+    final transportSpy = TransportSpy();
+    final logger = DevSeeLogger(
+      configuration: _sampleConfiguration(),
+      transport: transportSpy,
+      endpointStore: InMemoryEndpointStore(),
+    );
+
+    await logger.logText(text: 'Plain text message');
+
+    final event = transportSpy.latestTextEvent;
+    expect(event, isNotNull);
+    expect(event?.type, 'text-log');
+    expect(event?.text, 'Plain text message');
+    expect(event?.tags, isEmpty);
+  });
+
   test('concurrency fallback for identical in-flight requests is FIFO',
       () async {
     final transportSpy = TransportSpy();
@@ -459,8 +496,8 @@ void main() {
       endedAt: secondStart.add(const Duration(milliseconds: 200)),
     );
 
-    expect(transportSpy.events[0].duration, 100);
-    expect(transportSpy.events[1].duration, 200);
+    expect(transportSpy.apiEvents[0].duration, 100);
+    expect(transportSpy.apiEvents[1].duration, 200);
   });
 
   test('transport builds post request with default path and JSON body', () {
@@ -510,12 +547,32 @@ ApiLogEvent _sampleEvent() {
 }
 
 class TransportSpy implements LogTransporting {
-  final List<ApiLogEvent> events = <ApiLogEvent>[];
+  final List<LogEvent> events = <LogEvent>[];
 
-  ApiLogEvent? get latestEvent => events.isEmpty ? null : events.last;
+  List<ApiLogEvent> get apiEvents => events.whereType<ApiLogEvent>().toList();
+
+  ApiLogEvent? get latestEvent {
+    for (var i = apiEvents.length - 1; i >= 0; i--) {
+      final event = apiEvents[i];
+      if (event is ApiLogEvent) {
+        return event;
+      }
+    }
+    return null;
+  }
+
+  TextLogEvent? get latestTextEvent {
+    for (var i = events.length - 1; i >= 0; i--) {
+      final event = events[i];
+      if (event is TextLogEvent) {
+        return event;
+      }
+    }
+    return null;
+  }
 
   @override
-  Future<void> send({required ApiLogEvent event}) async {
+  Future<void> send({required LogEvent event}) async {
     events.add(event);
   }
 }

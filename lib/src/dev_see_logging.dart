@@ -15,6 +15,11 @@ abstract interface class DevSeeLogging {
     DateTime? endedAt,
   });
 
+  Future<void> logText({
+    required String text,
+    List<String>? tags,
+  });
+
   Future<void> logCompleted({
     DevSeeRequestToken? token,
     required Object request,
@@ -33,5 +38,10 @@ abstract interface class DevSeeLogging {
     Object? requestBody,
     Object? error,
     DateTime? endedAt,
+  });
+
+  void logTextDetached({
+    required String text,
+    List<String>? tags,
   });
 }
